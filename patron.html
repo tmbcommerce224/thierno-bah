@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TMB Patron</title>
+<style>
+body{font-family:system-ui,Arial,sans-serif;background:#f3f5f8;color:#1c2733;max-width:520px;margin:0 auto;padding:15px}h1,h3{color:#0f3d66}
+.card{background:#fff;border:1px solid #dde3ea;border-radius:14px;padding:15px;margin:12px 0}
+input,textarea,button{width:100%;box-sizing:border-box;padding:13px;margin:5px 0;border-radius:10px;font-size:18px;border:1px solid #b8c4d1;background:#fff;color:#1c2733}
+button{background:#0f3d66;color:#fff;border:0;font-weight:bold}.vert{background:#17703a}.rouge{background:#b3261e}.cache{display:none}
+</style></head><body>
+<h1>TMB Patron</h1>
+<div class="card" id="porte"><input id="mdp" type="password" placeholder="Mot de passe patron"><button onclick="entrer()">ENTRER</button></div>
+<div id="app" class="cache"><div class="card" id="total"></div><input id="q" placeholder="Chercher un nom ou un numéro" oninput="afficher()"><div id="liste"></div></div>
+<script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAca3HEnuR4HPHn2W_UOcNvTP7Z7tu0N0c",authDomain:"tmb-commerce-3705b.firebaseapp.com",projectId:"tmb-commerce-3705b",appId:"1:791972102162:web:ba9ab4b981f6fc9fbad8cb"});
+const auth=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let L=[],attente='';
+const fin=c=>{let e=new Date((c.cree?c.cree.toMillis():Date.now())+5*864e5);return c.fin&&c.fin.toDate()>e?c.fin.toDate():e};
+function entrer(){auth.signInWithEmailAndPassword('patron@tmb-commerce.app',$('mdp').value).catch(e=>alert('Connexion refusée : '+e.code))}
+auth.onAuthStateChanged(u=>{if(!u||u.email!=='patron@tmb-commerce.app')return;$('porte').classList.add('cache');$('app').classList.remove('cache');
+ db.collection('clients').onSnapshot(s=>{L=s.docs.map(d=>({id:d.id,...d.data()}));afficher()},e=>alert('Lecture refusée : '+e.code))});
+function agir(id,a){let c=L.find(x=>x.id===id),r=db.doc('clients/'+id);
+ if(a==='paye'){if(attente!==id){attente=id;afficher();return}attente='';r.update({fin:new Date(Math.max(Date.now(),fin(c))+30*864e5),coupe:false,paiements:firebase.firestore.FieldValue.arrayUnion(Date.now())}).catch(e=>alert(e.code))}
+ else r.update({coupe:!c.coupe}).catch(e=>alert(e.code))}
+function afficher(){let q=$('q').value.toLowerCase(),m=new Date().toISOString().slice(0,7);
+ let recu=L.flatMap(c=>c.paiements||[]).filter(t=>new Date(t).toISOString().startsWith(m)).length*50000;
+ $('total').innerHTML='Inscrits : <b>'+L.length+'</b><br>Reçu ce mois : <b>'+recu.toLocaleString('fr-FR')+' GNF</b>';
+ $('liste').innerHTML=L.filter(c=>(c.boutique+c.nom+c.tel).toLowerCase().includes(q)).sort((a,b)=>fin(a)-fin(b)).map(c=>{
+ let etat=c.coupe?'⛔ Coupé':fin(c)<Date.now()?'🔴 Expiré':c.fin?'🟢 Payé':'🟠 Essai gratuit';
+ return '<div class="card"><h3>'+esc(c.boutique)+'</h3>'+esc(c.nom)+', '+esc(c.ville)+'<br>'+esc(c.tel)+'<p><b>'+etat+'</b><br>Fin : '+fin(c).toLocaleDateString('fr-FR')+'</p><button class="vert" onclick="agir(\''+c.id+'\',\'paye\')">'+(attente===c.id?'CONFIRMER 50 000 GNF REÇUS':'IL A PAYÉ')+'</button><button class="rouge" onclick="agir(\''+c.id+'\',\'coupe\')">'+(c.coupe?'RÉACTIVER':"COUPER L'ACCÈS")+'</button></div>'}).join('')||'<p>Aucun inscrit</p>'}
+</script></body></html>
