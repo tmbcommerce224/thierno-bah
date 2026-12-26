@@ -18,7 +18,7 @@ const auth=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let L=[],attente='';
-const fin=c=>{let e=new Date((c.cree?c.cree.toMillis():Date.now())+5*864e5);return c.fin&&c.fin.toDate()>e?c.fin.toDate():e};
+const fin=c=>{let e=new Date((c.cree?c.cree.toMillis():Date.now())+7*864e5);return c.fin&&c.fin.toDate()>e?c.fin.toDate():e};
 function entrer(){auth.signInWithEmailAndPassword('patron@tmb-commerce.app',$('mdp').value).catch(e=>alert('Connexion refusée : '+e.code))}
 auth.onAuthStateChanged(u=>{if(!u||u.email!=='patron@tmb-commerce.app')return;$('porte').classList.add('cache');$('app').classList.remove('cache');
  db.collection('clients').onSnapshot(s=>{L=s.docs.map(d=>({id:d.id,...d.data()}));afficher()},e=>alert('Lecture refusée : '+e.code))});
