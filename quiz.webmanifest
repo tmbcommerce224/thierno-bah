@@ -1,0 +1,1 @@
+{"id": "quiz", "name": "TMB Quiz Pro", "short_name": "TMB Quiz", "start_url": "./quiz.html", "scope": "./quiz.html", "display": "standalone", "background_color": "#f3f5f8", "theme_color": "#1f2226", "icons": [{"src": "quiz-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "quiz-512.png", "sizes": "512x512", "type": "image/png"}]}
