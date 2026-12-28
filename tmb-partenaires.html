@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TMB Partenaires</title>
+<meta name="claude:search" content="Une page pour créer des liens de partenaires, les copier, noter les ventes et prévenir chaque partenaire par WhatsApp. Fond gris, cartes blanches et boutons jaunes.">
+<style>
+:root{--bg:#e6e7e9;--card:#fff;--ink:#22252a;--y:#f5c518;--line:#c9ccd1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1e22;--card:#2a2d33;--ink:#f3f4f5;--line:#484c54;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1e22;--card:#2a2d33;--ink:#f3f4f5;--line:#484c54;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1.2rem}
+h1{margin:0 0 .8rem;border-bottom:6px solid var(--y);padding-bottom:.4rem}
+input,button,a.b{font:inherit;box-sizing:border-box;border-radius:8px;padding:.7rem}
+input{width:100%;margin-bottom:.5rem;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button,a.b{border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer;display:inline-block}
+.p{background:var(--y);color:#22252a;border-color:var(--y);font-weight:700}
+article{background:var(--card);border-radius:10px;padding:1rem;margin-top:1rem}
+article p{margin:.3rem 0 .7rem;overflow-wrap:anywhere;font-size:.9rem}
+.r{display:flex;flex-wrap:wrap;gap:.5rem}
+</style></head><body><main>
+<h1>TMB Partenaires</h1>
+<input id="n" placeholder="Nom du partenaire (ex. Mamadou)" maxlength="20">
+<input id="t" type="tel" placeholder="Son numéro WhatsApp">
+<button class="p" id="add">Créer son lien</button>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+</main>
+<script>
+const BASE='https://tmbcommerce224.github.io/thierno-bah/essai.html?ami=';
+let L=[];try{L=JSON.parse(localStorage.getItem('partenaires'))||[]}catch(e){}
+const $=i=>document.getElementById(i);
+function save(){try{localStorage.setItem('partenaires',JSON.stringify(L))}catch(e){$('msg').textContent='Ce téléphone n’a pas pu enregistrer la liste.'}}
+function el(tag,txt,parent,cls){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;parent.appendChild(e);return e}
+function draw(){const z=$('list');z.textContent='';L.forEach((p,k)=>{
+const a=el('article','',z),url=BASE+encodeURIComponent(p.nom);
+el('strong',p.nom+' : '+p.v+' vente(s)',a);el('p',url,a);
+const r=el('div','',a,'r');
+el('button','Copier le lien',r,'p').onclick=e=>{const b=e.target;navigator.clipboard.writeText(url).then(()=>b.textContent='Lien copié',()=>b.textContent='Appuie longtemps sur le lien')};
+el('button','Ajouter une vente',r).onclick=()=>{p.v++;save();draw()};
+if(p.v){el('button','Retirer une vente',r).onclick=()=>{p.v--;save();draw()};
+const w=el('a','Prévenir sur WhatsApp',r,'b');w.target='_blank';w.rel='noopener';
+w.href='https://wa.me/'+p.tel+'?text='+encodeURIComponent('Bonjour '+p.nom+', un client a payé le pack avec ton lien. Total de tes ventes : '+p.v+'. Merci !')}
+})}
+$('add').onclick=()=>{const nom=$('n').value.replace(/[^\p{L}0-9-]/gu,'').slice(0,20);let tel=$('t').value.replace(/\D/g,'').replace(/^00/,'');if(tel.length===9)tel='224'+tel;
+if(!nom||tel.length<11){$('msg').textContent='Écris le nom et un numéro WhatsApp complet.';return}
+if(L.some(p=>p.nom.toLowerCase()===nom.toLowerCase())){$('msg').textContent='Ce nom existe déjà. Ajoute un chiffre.';return}
+L.unshift({nom,tel,v:0});save();$('msg').textContent='';$('n').value=$('t').value='';draw()};
+draw();
+</script></body></html>
