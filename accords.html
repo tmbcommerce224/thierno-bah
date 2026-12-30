@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les Accords - TMB</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0f1e3d;color:#fff}
+.app{max-width:520px;margin:auto;padding:20px}
+h1{text-align:center;color:#f5c542;margin:10px 0 4px}
+.sub{text-align:center;color:#cbd5e1;margin-bottom:22px}
+.card{background:#fff;color:#0f1e3d;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.big{width:100%;text-align:left;border:0;border-radius:16px;padding:18px;margin:10px 0;font-size:17px;font-weight:bold;background:#fff;color:#0f1e3d}
+.big small{display:block;font-weight:normal;color:#64748b;margin-top:4px}
+.lock{opacity:.55}
+.gold{background:#f5c542}
+button.opt{width:100%;padding:15px;margin:8px 0;border:2px solid #e2e8f0;border-radius:14px;background:#fff;font-size:16px;text-align:left}
+.good{background:#dcfce7!important;border-color:#16a34a!important}
+.bad{background:#fee2e2!important;border-color:#dc2626!important}
+.hidden{display:none}
+.expl{background:#fff7d6;border-left:5px solid #f5c542;padding:14px;border-radius:10px;margin-top:12px;color:#0f1e3d}
+.next{width:100%;padding:16px;border:0;border-radius:14px;background:#0f1e3d;color:#fff;font-size:16px;font-weight:bold;margin-top:14px}
+.progress{height:10px;background:#334155;border-radius:20px;overflow:hidden}
+.bar{height:100%;background:#f5c542;width:0%}
+p,li{line-height:1.55}
+</style></head><body><div class="app">
+<h1>LES ACCORDS</h1><div class="sub">Français Sans Fautes • TMB Édition</div>
+
+<div id="home">
+<button class="big gold" onclick="show('etape')">1. Accord du verbe avec son sujet<small>Commencer l'étape</small></button>
+<button class="big lock">2. Accord des adjectifs qualificatifs<small>🔒 Termine l'étape 1</small></button>
+<button class="big lock">3. Participe passé avec être<small>🔒 Verrouillé</small></button>
+<button class="big lock">4. Participe passé avec avoir<small>🔒 Verrouillé</small></button>
+<button class="big lock">5. Verbes pronominaux + infinitif<small>🔒 Verrouillé</small></button>
+</div>
+
+<div id="etape" class="hidden">
+<button class="big" id="b1" onclick="openPart(1)">1. La règle et la technique<small>Lire d'abord</small></button>
+<button class="big lock" id="b2" onclick="openPart(2)">2. Les pièges<small>🔒 Lis le point 1</small></button>
+<button class="big lock" id="b3" onclick="openPart(3)">3. À retenir<small>🔒 Lis le point 2</small></button>
+<button class="big lock" id="b4" onclick="startQuiz()">4. Jeu d'entraînement<small>🔒 Lis les 3 points</small></button>
+<button class="next" onclick="show('home')">← Retour</button>
+</div>
+
+<div id="cours" class="hidden"><div class="card" id="coursTxt"></div>
+<button class="next" onclick="show('etape')">J'ai compris ✅</button></div>
+
+<div id="quiz" class="hidden"><div class="card">
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p id="num"></p><h3 id="q"></h3><div id="opts"></div>
+<div id="feed"></div>
+<button class="next hidden" id="nextBtn" onclick="nextQ()">Question suivante →</button>
+</div></div>
+
+<div id="bilan" class="hidden"><div class="card" id="bilanTxt"></div>
+<button class="next" onclick="show('etape')">Revoir mes points faibles</button>
+<button class="next gold" style="color:#0f1e3d" onclick="startQuiz()">Refaire le jeu</button></div>
+</div>
+
+<script>
+let read=[false,false,false];
+const cours=[
+`<h2>1. La règle et la technique</h2>
+<p>Le verbe s'accorde en <b>nombre</b> et en <b>personne</b> avec son sujet.</p>
+<p><b>Technique :</b></p><ol>
+<li>Trouve le verbe conjugué</li>
+<li>Pose la question : <b>Qui est-ce qui + verbe ?</b></li>
+<li>La réponse, c'est le sujet</li>
+<li>Accorde le verbe avec lui, pas avec le mot juste avant</li></ol>
+<p><i>Les élèves de cette classe <b>travaillent</b> sérieusement.</i><br>
+Qui est-ce qui travaille ? Les élèves → pluriel.</p>`,
+`<h2>2. Les pièges</h2>
+<p><b>Sujet éloigné :</b> Le cahier de mes camarades <b>est</b> sur la table.</p>
+<p><b>Sujet après le verbe :</b> Dans la cour <b>jouent</b> les enfants.</p>
+<p><b>Plusieurs sujets :</b> Amadou et Fatou <b>arrivent</b>. Mais Amadou ou Fatou <b>arrivera</b>.</p>
+<p><b>Qui :</b> C'est moi qui <b>ai</b> raison. Ce sont eux qui <b>ont</b> raison.</p>
+<p><b>Chacun, tout le monde :</b> toujours singulier.</p>
+<p><b>La plupart, beaucoup :</b> pluriel. La plupart des élèves <b>ont</b> compris.</p>
+<p><b>C'est / Ce sont :</b> C'est mon frère. Ce sont mes frères. Mais : C'est nous.</p>`,
+`<h2>3. À retenir</h2>
+<p style="font-size:19px">Ne regarde jamais le mot collé au verbe.</p>
+<p style="font-size:19px">Cherche toujours : <b>Qui est-ce qui fait l'action ?</b></p>`];
+function show(id){['home','etape','cours','quiz','bilan'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0)}
+function openPart(n){
+ if(n>1&&!read[n-2])return;
+ document.getElementById('coursTxt').innerHTML=cours[n-1];show('cours');
+ read[n-1]=true;
+ document.getElementById('b'+n).querySelector('small').textContent='✅ Lu';
+ if(n<3){let b=document.getElementById('b'+(n+1));b.classList.remove('lock');b.querySelector('small').textContent='À lire maintenant'}
+ if(read.every(x=>x)){let b=document.getElementById('b4');b.classList.remove('lock');b.classList.add('gold');b.querySelector('small').textContent='20 questions • Débloqué'}
+}
+const Q=[
+["Sujet éloigné","Le cahier de mes camarades ___ sur la table.",["est","sont"],0,"Qui est-ce qui est ? Le cahier → singulier."],
+["Sujet éloigné","La voix des élèves ___ dans la cour.",["résonne","résonnent"],0,"Qui est-ce qui résonne ? La voix → singulier."],
+["Sujet éloigné","Les cahiers de mon frère ___ propres.",["est","sont"],1,"Qui est-ce qui est propre ? Les cahiers → pluriel."],
+["Sujet après le verbe","Dans la cour ___ les enfants.",["joue","jouent"],1,"Qui est-ce qui joue ? Les enfants → pluriel."],
+["Sujet après le verbe","Sur la table ___ un livre.",["se trouve","se trouvent"],0,"Qui est-ce qui se trouve ? Un livre → singulier."],
+["Plusieurs sujets","Amadou et Fatou ___ demain.",["arrivera","arriveront"],1,"Deux sujets = pluriel."],
+["Plusieurs sujets","Amadou ou Fatou ___ demain.",["arrivera","arriveront"],0,"Un seul des deux → singulier."],
+["Qui","C'est moi qui ___ raison.",["a","ai","as"],1,"Qui = moi → j'ai."],
+["Qui","C'est toi qui ___ raison.",["a","ai","as"],2,"Qui = toi → tu as."],
+["Qui","Ce sont eux qui ___ raison.",["a","ont"],1,"Qui = eux → ils ont."],
+["Chacun / tout le monde","Chacun ___ son travail.",["fait","font"],0,"Chacun = singulier."],
+["Chacun / tout le monde","Tout le monde ___ le professeur.",["écoute","écoutent"],0,"Tout le monde = singulier."],
+["La plupart / beaucoup","La plupart des élèves ___ compris.",["a","ont"],1,"On pense aux élèves → pluriel."],
+["La plupart / beaucoup","Beaucoup ___ absents aujourd'hui.",["est","sont"],1,"Beaucoup = pluriel ici."],
+["C'est / Ce sont","___ mes frères.",["C'est","Ce sont"],1,"Devant un pluriel : ce sont."],
+["C'est / Ce sont","___ nous qui avons gagné.",["C'est","Ce sont"],0,"Avec nous, on garde c'est."],
+["Sujet éloigné","Le travail des élèves ___ sérieux.",["est","sont"],0,"Qui est-ce qui est sérieux ? Le travail."],
+["Sujet après le verbe","Au fond de la classe ___ deux élèves.",["reste","restent"],1,"Qui est-ce qui reste ? Deux élèves."],
+["Plusieurs sujets","Le professeur et ses élèves ___ dans la salle.",["entre","entrent"],1,"Plusieurs sujets = pluriel."],
+["Qui","C'est nous qui ___ gagné.",["a","avons","avez"],1,"Qui = nous → nous avons."]];
+let i=0,score=0,stats={},answered=false;
+function startQuiz(){if(!read.every(x=>x))return;i=0;score=0;stats={};show('quiz');draw()}
+function draw(){answered=false;let q=Q[i];
+ document.getElementById('bar').style.width=(i/Q.length*100)+'%';
+ document.getElementById('num').textContent='Question '+(i+1)+' / '+Q.length;
+ document.getElementById('q').textContent=q[1];
+ document.getElementById('feed').innerHTML='';
+ document.getElementById('nextBtn').classList.add('hidden');
+ let o=document.getElementById('opts');o.innerHTML='';
+ q[2].forEach((t,j)=>{let b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>answer(b,j);o.appendChild(b)})}
+function answer(btn,j){if(answered)return;answered=true;let q=Q[i],cat=q[0];
+ stats[cat]=stats[cat]||[0,0];stats[cat][1]++;
+ let btns=document.querySelectorAll('.opt');btns[q[3]].classList.add('good');
+ if(j===q[3]){score++;stats[cat][0]++;document.getElementById('feed').innerHTML='<div class="expl">✅ Bonne réponse !</div>'}
+ else{btn.classList.add('bad');document.getElementById('feed').innerHTML='<div class="expl"><b>❌ Explication : '+cat+'</b><br>'+q[4]+'</div>'}
+ document.getElementById('nextBtn').classList.remove('hidden')}
+function nextQ(){i++;if(i<Q.length)draw();else bilan()}
+function bilan(){show('bilan');let forts='',faibles='';
+ for(let c in stats){let s=stats[c];let line=c+' : '+s[0]+'/'+s[1]+'<br>';
+  if(s[0]===s[1])forts+=line;else faibles+=line}
+ document.getElementById('bilanTxt').innerHTML=
+ '<h2>Ton bilan</h2><h1 style="color:#0f1e3d">'+score+' / 20</h1>'+
+ '<p><b>✅ Tes points forts</b><br>'+(forts||'Continue, ça vient.')+'</p>'+
+ '<p><b>⚠️ Tes points faibles</b><br>'+(faibles||'Aucun, excellent !')+'</p>'+
+ '<p><b>Résumé pour toi :</b><br>'+(score>=14?'Tu maîtrises cette étape. Étape suivante bientôt débloquée.':'Tu accordes encore avec le mot collé au verbe. Revois : Qui est-ce qui fait l\'action ?')+'</p>'}
+</script></body></html>
